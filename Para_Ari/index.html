@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para: Ari</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: linear-gradient(120deg, #f8f0ff, #f0fff8, #fff8f0);
+        background-size: 600% 600%;
+        animation: gradientBG 20s ease infinite;
+        color: #333;
+    }
+    @keyframes gradientBG {
+        0%{background-position:0% 50%;}
+        50%{background-position:100% 50%;}
+        100%{background-position:0% 50%;}
+    }
+
+    header {
+        text-align: center;
+        padding: 40px 20px 20px 20px;
+    }
+    header h1 {
+        color: #6a5acd;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+
+    #sectionVerses {
+        text-align: center;
+        padding: 30px 20px;
+    }
+    #verse, #quote {
+        font-size: 1.2em;
+        margin: 20px auto;
+        max-width: 600px;
+        color: #4682b4;
+    }
+    .btn {
+        padding: 12px 25px;
+        margin: 10px;
+        font-size: 1em;
+        border-radius: 25px;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        transition: 0.3s;
+        background: linear-gradient(45deg,#ff9a9e,#fad0c4);
+        color: white;
+        font-weight: bold;
+    }
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    hr {
+        border: 0;
+        height: 2px;
+        background: #ccc;
+        margin: 40px 0;
+    }
+
+    #sectionInput {
+        text-align: center;
+        padding: 20px;
+    }
+    #inputText {
+        width: 80%;
+        max-width: 500px;
+        height: 120px;
+        padding: 15px;
+        font-size: 1em;
+        border-radius: 15px;
+        border: 2px solid #6a5acd;
+        margin-bottom: 15px;
+    }
+    #response {
+        margin-top: 20px;
+        font-size: 1.2em;
+        color: #2e8b57;
+    }
+
+    #musicBtn {
+        margin-top: 20px;
+        background: linear-gradient(45deg,#a1c4fd,#c2e9fb);
+        color: #333;
+        font-weight: bold;
+    }
+
+    /* Corazones animados */
+    .heart {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background-color: pink;
+        transform: rotate(45deg);
+        animation: float 6s linear infinite;
+        opacity: 0.7;
+    }
+    .heart::before, .heart::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background-color: pink;
+        border-radius: 50%;
+    }
+    .heart::before { top: -10px; left: 0; }
+    .heart::after { left: 10px; top: 0; }
+
+    @keyframes float {
+        0% { transform: translateY(0) rotate(45deg); opacity:0.7; }
+        50% { opacity:1; }
+        100% { transform: translateY(-800px) rotate(45deg); opacity:0; }
+    }
+
+    /* Snoopy fijo */
+    #snoopy {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        width: 300px;
+    }
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Bienvenida Ari 🤍</h1>
+    <p>Holaa Ari, eres única y muy amada. Respira y siente la paz de Dios 💖</p>
+</header>
+
+<section id="sectionVerses">
+    <p id="verse"></p>
+    <p id="quote"></p>
+    <button class="btn" onclick="showMessage()">Palabras para ti</button>
+    <br>
+    <button class="btn" id="musicBtn" onclick="toggleMusic()">Reproducir Música</button>
+</section>
+
+<hr>
+
+<section id="sectionInput">
+    <p>Escribe lo que sientes y recibirás un mensaje reconfortante:</p>
+    <textarea id="inputText" placeholder="Escribe lo que sientes..."></textarea><br>
+    <button class="btn" id="submitBtn" onclick="submitMessage()">Enviar</button>
+    <div id="response"></div>
+</section>
+
+<img id="snoopy" src="snoopy.png" alt="Snoopy">
+
+<audio id="backgroundMusic" loop>
+    <source src="tu-cancion.mp3" type="audio/mp3">
+    Tu navegador no soporta el elemento de audio.
+</audio>
+
+<script>
+    const verses = [
+        { text: "Porque yo sé los planes que tengo para ustedes —afirma el Señor—, planes de bienestar y no de calamidad, a fin de darles un futuro y una esperanza.", ref: "Jeremías 29:11" },
+        { text: "Todo lo puedo en Cristo que me fortalece.", ref: "Filipenses 4:13" },
+        { text: "El Señor es mi luz y mi salvación; ¿a quién temeré?", ref: "Salmo 27:1" },
+        { text: "Pero los que esperan en Jehová tendrán nuevas fuerzas; levantarán alas como águilas; correrán y no se cansarán; caminarán y no se fatigarán.", ref: "Isaías 40:31" },
+        { text: "Vana esperanza de victoria es el caballo; a pesar de su mucha fuerza no puede salvar. Pero el Señor cuida de los que le temen, de los que esperan en su gran amor; él los libra de la muerte, y en épocas de hambre los mantiene con vida.", ref: "Salmo 33:17-19" }
+    ];
+
+    const quotes = [
+        "Recibe la paz del Señor en medio de los retos de la vida. Su paz guardará tu corazón y te dará descanso.",
+        "¿Sientes que no tienes fuerzas? ¡Dios puede renovar tus fuerzas! Con él a tu lado podrás afrontar todo.",
+        "Jamás olvides que Dios te ama con un amor perfecto y eterno. ¡Celebra su amor!",
+        "Vive tranquilo y confiado porque con Dios a tu lado, no tienes nada que temer.",
+        "Tu alma es valiosa para Dios. ¡Tú eres valioso para él!"
+    ];
+
+    function getRandomElement(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showMessage() {
+        const verse = getRandomElement(verses);
+        const quote = getRandomElement(quotes);
+        document.getElementById("verse").innerText = `"${verse.text}" — ${verse.ref}`;
+        document.getElementById("quote").innerText = `"${quote}"`;
+
+        // Iniciar música automáticamente al presionar el botón
+        const music = document.getElementById("backgroundMusic");
+        if (music.paused) {
+            music.play().catch(()=>{}); // Evita error si autoplay es bloqueado
+        }
+    }
+
+    function toggleMusic() {
+        const music = document.getElementById("backgroundMusic");
+        if (music.paused) {
+            music.play();
+            document.getElementById("musicBtn").innerText = "Pausar Música";
+        } else {
+            music.pause();
+            document.getElementById("musicBtn").innerText = "Reproducir Música";
+        }
+    }
+
+    function submitMessage() {
+        const message = document.getElementById("inputText").value;
+        if (message.trim() === "") {
+            alert("Por favor, escribe algo.");
+            return;
+        }
+        const verse = getRandomElement(verses);
+        const quote = getRandomElement(quotes);
+        document.getElementById("response").innerHTML = `
+            Gracias por compartir tu corazón. Recuerda: Dios te escucha y te ama.<br><br>
+            "${verse.text}" — ${verse.ref}<br>
+            "${quote}"
+        `;
+        document.getElementById("inputText").value = "";
+    }
+
+    // Corazones animados
+    function createHearts() {
+        for (let i = 0; i < 30; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+            heart.style.width = (15 + Math.random()*15) + 'px';
+            heart.style.height = heart.style.width;
+            document.body.appendChild(heart);
+        }
+    }
+    createHearts();
+
+</script>
+</body>
+</html>
